@@ -1,0 +1,22 @@
+LevSpec.lev.{u} : LevSpec.Conjecture
+LevSpec.lev_uniform.{u} : LevSpec.UniformConjecture
+def LevSpec.Conjecture.{u} : Prop :=
+∀ (A : ℕ → Type u) [inst : (i : ℕ) → Fintype (A i)] [inst_1 : (i : ℕ) → AddCommGroup (A i)],
+  Tendsto (fun i => Fintype.card (A i)) atTop atTop →
+    Tendsto (fun i => LevSpec.meanFraction (A i)) atTop (𝓝 (1 - Real.exp (-1)))
+def LevSpec.UniformConjecture.{u} : Prop :=
+∀ (ε : ℝ),
+  0 < ε →
+    ∃ N,
+      ∀ (A : Type u) [inst : Fintype A] [inst_1 : AddCommGroup A],
+        N ≤ Fintype.card A → |LevSpec.meanFraction A - (1 - Real.exp (-1))| < ε
+def LevSpec.prefixSum.{u} : (G : Type u) →
+  [inst : Fintype G] → [AddCommGroup G] → LevSpec.Ordering G → Fin (Fintype.card G) → G :=
+fun G [Fintype G] [AddCommGroup G] π k => (List.take (↑k + 1) (List.ofFn fun i => π i)).sum
+def LevSpec.range.{u} : (G : Type u) → [inst : Fintype G] → [AddCommGroup G] → LevSpec.Ordering G → Finset G :=
+fun G [Fintype G] [AddCommGroup G] π => Finset.image (LevSpec.prefixSum G π) Finset.univ
+def LevSpec.meanFraction.{u} : (G : Type u) → [Fintype G] → [AddCommGroup G] → ℝ :=
+fun G [Fintype G] [AddCommGroup G] =>
+  (∑ π, ↑(LevSpec.range G π).card) / ↑(Fintype.card (LevSpec.Ordering G)) / ↑(Fintype.card G)
+'LevSpec.lev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LevSpec.lev_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]

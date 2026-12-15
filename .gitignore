@@ -1,0 +1,8 @@
+*.aux
+*.out
+*.toc
+*.olean
+*.ilean
+*.synctex.gz
+mathlib4/
+/replay.log

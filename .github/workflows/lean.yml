@@ -1,0 +1,64 @@
+name: Lean proof
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-proof-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Replay Lev's proof with Lean's kernel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LEAN_VERSION: '4.28.0'
+      LEAN_SHA256: 'ceb3a3f844f7aebf63245e2b51c28d5b0ed38942c19f93cf3febd520302160bd'
+      MATHLIB_REV: '8f9d9cff6bd728b17a24e163c9402775d9e6a365'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out proof sources
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Install pinned official Lean distribution
+        run: |
+          dist="lean-${LEAN_VERSION}-linux"
+          curl --fail --show-error --silent --location --retry 3 \
+            "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/${dist}.tar.zst" \
+            --output "$RUNNER_TEMP/${dist}.tar.zst"
+          echo "$LEAN_SHA256  $RUNNER_TEMP/${dist}.tar.zst" | sha256sum --check --strict
+          tar --zstd -xf "$RUNNER_TEMP/${dist}.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/${dist}/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch pinned Mathlib and its official dependency cache
+        run: |
+          lean --version | grep -F "version ${LEAN_VERSION}"
+          M="$RUNNER_TEMP/mathlib4"
+          git init "$M"
+          git -C "$M" remote add origin https://github.com/leanprover-community/mathlib4.git
+          git -C "$M" fetch --depth=1 origin "$MATHLIB_REV"
+          git -C "$M" checkout --detach FETCH_HEAD
+          test "$(git -C "$M" rev-parse HEAD)" = "$MATHLIB_REV"
+          test "$(cat "$M/lean-toolchain")" = "leanprover/lean4:v${LEAN_VERSION}"
+
+          # Fetch only the transitive dependencies imported by the proof sources.
+          mapfile -t modules < <(
+            awk '$1 == "import" && $2 ~ /^Mathlib\./ {print $2}' ./*.lean | sort -u
+          )
+          test "${#modules[@]}" -gt 0
+          cd "$M"
+          lake exe cache get "${modules[@]}"
+
+      - name: Compile all proof sources and audit the final theorem axioms
+        run: bash ./replay.sh "$RUNNER_TEMP/mathlib4" "$RUNNER_TEMP/lean-replay.log"

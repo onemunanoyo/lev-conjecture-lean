@@ -1,0 +1,160 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\title{Distinct Partial Sums of a Random Ordering}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let a finite abelian group of order $n$ be put in uniformly random order.
+We prove that the expected number of distinct positive-prefix sums, divided
+by $n$, tends to $1-e^{-1}$ uniformly over the group. The proof counts
+collisions of prefix sums, using a direct counting estimate for short gaps
+and Fourier cancellation for long gaps.
+\end{abstract}
+
+\begin{theorem}[Lev's conjecture]
+Let $G$ be a finite abelian group, $n=|G|$, and let
+$(X_1,\ldots,X_n)$ be a uniformly random ordering of all its elements.
+Put $S_t=\sum_{i=1}^t X_i$ for $1\le t\le n$. Then
+\[
+\frac{\E|\{S_1,\ldots,S_n\}|}{n}\longrightarrow 1-e^{-1}
+\qquad(n\to\infty),
+\]
+uniformly over finite abelian groups. In particular the last, deterministic
+sum $S_n$ is included, and the empty prefix is not.
+\end{theorem}
+This is the conjecture of Lev~\cite{lev} as restated by
+Berend, Mamana and Robinson~\cite[Eq.~(1.1)]{bmr}.
+
+\section{Prefix collisions}
+Take an independent uniformly random target $Y\in G$ and let
+$V=|\{t\in\{1,\ldots,n\}:S_t=Y\}|$. Conditional on the ordering, the
+probability that $Y$ is hit is the fraction of the group visited.
+Thus it suffices to show that $\Prob(V=0)$ tends to $e^{-1}$.
+
+For any fixed integer $k\ge0$, averaging over the target gives
+\begin{equation}\label{eq:moment}
+\E\binom V{k+1}
+=\frac1n\sum_{1\le t_0<\cdots<t_k\le n}
+ \Prob(S_{t_0}=\cdots=S_{t_k}).
+\end{equation}
+For such a tuple define the position sets
+$B_i=\{t_{i-1}+1,\ldots,t_i\}$ for $1\le i\le k$, and let
+$R=\{1,\ldots,n\}\setminus\bigcup_i B_i$.
+The event in \eqref{eq:moment} is exactly that every $B_i$ has sum zero.
+The set $R$ contains the first $t_0$ positions, so it is nonempty even
+when $t_k=n$. On a collision its sum is the sum of all group elements.
+
+\begin{lemma}[A bound valid for every tuple]\label{lem:rough}
+For any such tuple, its collision probability is at most $((k+1)/n)^k$.
+\end{lemma}
+\begin{proof}
+The $k+1$ nonempty sets $R,B_1,\ldots,B_k$ have prescribed sums on a
+collision. Choose a largest set of size $r\ge n/(k+1)$ and choose one
+pivot position in each other set. Reveal the values at all positions
+except those in the largest set and the $k$ pivots. The prescribed sums
+force the value at each pivot. Given the revealed values, the pivot
+tuple is uniform over the $(r+k)(r+k-1)\cdots(r+1)$ ordered injections
+into the unused elements. At most one tuple works, including the
+possibility that the forced values are unavailable or not distinct.
+The reciprocal of this product is at most $r^{-k}$.
+\end{proof}
+
+\section{Fourier estimate for long gaps}
+\begin{lemma}\label{lem:long}
+Let $m$ be a nonnegative integer with $16m\le n$. If $|R|\ge m$
+and every $|B_i|\ge m$, the collision probability differs from $n^{-k}$
+by at most $(6/7)^m$.
+\end{lemma}
+\begin{proof}
+The cases $k=0$ and $m=0$ are immediate. By character orthogonality
+on $G^k$, the collision probability is
+\[
+n^{-k}\sum_{\chi_1,\ldots,\chi_k\in\widehat G}
+ \E\prod_{i=1}^k\prod_{j\in B_i}\chi_i(X_j).
+\]
+The all-trivial character tuple contributes $n^{-k}$. For any other
+tuple, choose a block whose character $\chi$ is nontrivial and pair
+$m$ of its positions with $m$ positions of $R$. Each within-pair swap
+preserves the uniform law, so we can average over all independent
+choices of swaps. For fixed assigned values $x,y$ in one pair, the
+two factors average to $(\chi(x)+\chi(y))/2$; the position in $R$ carries
+the trivial character. All unpaired factors have modulus one. The
+modulus of this Fourier expectation is consequently bounded by
+$\E\prod_{j=1}^m W(U_j,V_j)$, where the $m$ pairs are drawn without
+replacement from $G$ and
+\[
+ W(x,y)=\left|\frac{\chi(x)+\chi(y)}2\right|.
+\]
+For each $x$,
+\[
+ W(x,y)^2=\frac{1+\operatorname{Re}(\chi(y)\overline{\chi(x)})}{2}.
+\]
+Since $2W\le 1+W^2$ and $\sum_{y\in G}\chi(y)=0$, it follows that
+$\sum_{y\in G}W(x,y)\le 3n/4$.
+In the $j$th pair, after revealing the previous pairs and $U_j$, at
+least $n-2j+1\ge7n/8$ values remain available to $V_j$. The conditional
+mean weight is at most $(3n/4)/(7n/8)=6/7$, using nonnegativity of
+$W$. Iterating conditional expectation yields $(6/7)^m$. The same
+bound holds for each nontrivial character tuple, so it bounds their
+combined contribution after division by $n^k$.
+\end{proof}
+
+\section{From moments to the mean}
+Fix $k\ge0$ and put $m=\lfloor\sqrt n\rfloor$. For sufficiently large
+$n$, $16m\le n$. Call a tuple exceptional if $t_0<m$ or some gap
+$t_i-t_{i-1}<m$. There are at most $(k+1)mn^k$ exceptional tuples:
+for the first-time condition, store $t_0$ and the remaining $k$ times;
+for a specified short gap, store its length and all times except its
+right endpoint. Each encoding is injective within its specified class.
+All other tuples satisfy Lemma~\ref{lem:long}, because $|R|\ge t_0$.
+
+Using Lemmas~\ref{lem:rough} and~\ref{lem:long} in
+\eqref{eq:moment}, and bounding the total number of tuples by $n^{k+1}$,
+gives
+\[
+\left|\E\binom V{k+1}-\frac{\binom n{k+1}}{n^{k+1}}\right|
+\le n^k(6/7)^m+(k+1)\big((k+1)^k+1\big)\frac mn.
+\]
+Both errors tend to zero for fixed $k$ independently of the group.
+Hence $\E\binom Vj\to 1/j!$ for every fixed $j\ge1$, and the zeroth
+binomial moment equals one.
+
+For a nonnegative integer $v$, Pascal's identity gives
+\[
+ \left|\mathbf1_{\{v=0\}}-
+     \sum_{j=0}^J(-1)^j\binom vj\right|\le\binom v{J+1}.
+\]
+Indeed, for $v>0$ the sum is $(-1)^J\binom{v-1}{J}$, whose absolute
+value is at most $\binom v{J+1}$; for $v=0$ the discrepancy vanishes.
+Take expectations, then let $n$ tend to infinity at fixed $J$.
+The limiting upper bound on the discrepancy with the exponential
+partial sum is $1/(J+1)!$. Letting $J$ tend to infinity now proves
+$\Prob(V=0)\to e^{-1}$ uniformly. This establishes the theorem.
+
+\paragraph{Formal verification.}
+Proof developed by GPT-6.3 Astra. The accompanying Lean 4.28 formalization proves the original limit and
+its uniform epsilon formulation. It uses the same collision argument;
+its counting and Fourier bounds use finite counting and swap
+symmetrization rather than conditioning as a primitive. The note makes
+no claim about priority or peer review.
+
+\begin{thebibliography}{9}
+\bibitem{lev}
+V. F. Lev, \emph{Permutations in Abelian groups and the sequence
+$n!\pmod p$}, European Journal of Combinatorics \textbf{27}(5) (2006),
+635--643.
+\bibitem{bmr}
+D. Berend, S. Mamana and T. J. Robinson,
+\emph{Random Sums in Finite Abelian Groups},
+\href{https://arxiv.org/abs/2612.22191v1}{arXiv:2612.22191v1}, 2026.
+\end{thebibliography}
+\end{document}
