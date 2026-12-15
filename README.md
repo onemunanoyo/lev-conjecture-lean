@@ -12,6 +12,8 @@ $$
 
 uniformly over the choice of $G$. The empty prefix is excluded; the full prefix is included. This is the expectation conjecture of [Lev (2006)](https://doi.org/10.1016/j.ejc.2005.03.003), restated as equation (1.1) in [Berend, Mamana and Robinson, arXiv:2612.22191v1](https://arxiv.org/html/2612.22191v1#S1).
 
+The target in the proof is uniform and independent of the ordering. The fixed target equal to the sum of all group elements is always visited at the final prefix, so its miss probability is zero. See [FixedTarget.lean](FixedTarget.lean) and its [clean replay](checks/fixed-target-replay.log).
+
 ## Read or verify
 
 - Human-readable proof: [PDF](paper.pdf) / [LaTeX source](paper.tex).

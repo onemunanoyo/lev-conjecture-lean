@@ -40,6 +40,13 @@ $V=|\{t\in\{1,\ldots,n\}:S_t=Y\}|$. Conditional on the ordering, the
 probability that $Y$ is hit is the fraction of the group visited.
 Thus it suffices to show that $\Prob(V=0)$ tends to $e^{-1}$.
 
+\paragraph{Why average over the target?}
+Set $y_* = \sum_{g\in G} g$. Every ordering has $S_n=y_*$, since
+it lists every group element once and addition is commutative.
+Therefore $\Prob(y_*\notin\{S_1,\ldots,S_n\})=0$ identically.
+In particular, the $e^{-1}$ limit for a uniform target does not hold
+uniformly over fixed choices of target.
+
 For any fixed integer $k\ge0$, averaging over the target gives
 \begin{equation}\label{eq:moment}
 \E\binom V{k+1}
